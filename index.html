@@ -20,7 +20,7 @@
     --white: #f0ece4;
   }
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+- { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; }
 
   body {
@@ -160,7 +160,7 @@
     <section id="teaser" class="section-wrap">
       <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3rem;">
         <h2>Projects</h2>
-        <a onclick="showWorks()" style="cursor: pointer; font-family: 'Azeret Mono'; font-size: 0.7rem; color: var(--amber);">VIEW ALL PROJECTS &rarr;</a>
+        <a onclick="showWorks()" style="cursor: pointer; font-family: 'Azeret Mono'; font-size: 0.7rem; color: var(--amber);">VIEW ALL PROJECTS →</a>
       </div>
       <div id="teaser-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5px; background: var(--line-faint);"></div>
     </section>
@@ -213,7 +213,7 @@
 
 <div id="works-view" class="hidden">
   <div class="section-outer" style="padding-top: 8rem; min-height: 100vh;">
-    <button onclick="showHome()" style="background:none; border:none; cursor:pointer; color: var(--amber); font-family: 'Azeret Mono'; font-size: 0.7rem; margin-bottom: 2rem;">&larr; BACK TO HOME</button>
+    <button onclick="showHome()" style="background:none; border:none; cursor:pointer; color: var(--amber); font-family: 'Azeret Mono'; font-size: 0.7rem; margin-bottom: 2rem;">← BACK TO HOME</button>
     <div id="all-projects-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 2rem;"></div>
   </div>
 </div>
@@ -254,7 +254,7 @@
         <svg class="social-icon" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
       </a>
     </div>
-    <div style="float:right; color: var(--text-muted);"><p>&copy; Noah Yong 2026</p></div>
+    <div style="float:right; color: var(--text-muted);"><p>© Noah Yong 2026</p></div>
   </div>
 </footer>
 
@@ -328,16 +328,42 @@
   function showWorks() { hideAll(); document.getElementById('works-view').classList.remove('hidden'); window.scrollTo(0,0); }
   function showExperience() {showHome(); setTimeout(() => document.getElementById('experience').scrollIntoView({ behavior: 'smooth' }), 50);}
 
-  function showCaseStudy(id, source) {
+  function loadMediaDimensions(sources) {
+    return Promise.all(
+      sources.map((src, index) => new Promise((resolve) => {
+        const isVideo = /\.(mp4|webm|mov)$/i.test(src);
+        if (isVideo) {
+          const video = document.createElement('video');
+          video.preload = 'metadata';
+          video.onloadedmetadata = () => {
+            const ratio = video.videoWidth ? video.videoHeight / video.videoWidth : 0.75;
+            resolve({ src, index, isVideo, ratio });
+          };
+          video.onerror = () => resolve({ src, index, isVideo, ratio: 0.75 });
+          video.src = src;
+        } else {
+          const img = new Image();
+          img.onload = () => {
+            const ratio = img.naturalWidth ? img.naturalHeight / img.naturalWidth : 0.75;
+            resolve({ src, index, isVideo, ratio });
+          };
+          img.onerror = () => resolve({ src, index, isVideo, ratio: 0.75 });
+          img.src = src;
+        }
+      }))
+    );
+  }
+
+  async function showCaseStudy(id, source) {
     const p = projects.find(item => item.id === id);
     hideAll();
     const backBtn = document.getElementById('case-back-btn');
 
     if (source === 'home') {
-      backBtn.innerHTML = "&larr; BACK TO HOME";
+      backBtn.innerHTML = "← BACK TO HOME";
       backBtn.onclick = showHome;
     } else {
-      backBtn.innerHTML = "&larr; BACK TO ALL PROJECTS";
+      backBtn.innerHTML = "← BACK TO ALL PROJECTS";
       backBtn.onclick = showWorks;
     }
     
@@ -346,30 +372,45 @@
       <span style="font-family: 'Azeret Mono'; color: var(--amber);">${p.tags}</span>
       <p style="margin-top: 2rem; max-width: 800px; line-height: 1.8;">${p.detail}</p><br />
       <hr style="border-color: var(--line);" />
-      ${p.images && p.images.length ? (() => {
-        const left = p.images.filter((_, i) => i % 2 === 0);
-        const right = p.images.filter((_, i) => i % 2 !== 0);
-        const renderItem = (src, i) => {
-          const isVideo = /\.(mp4|webm|mov)$/i.test(src);
-          return isVideo
-            ? `<div onclick="openLightbox(${i})" style="cursor:pointer; margin-bottom:1rem;">
-                 <video src="${src}" playsinline muted class="case-media-video" style="width:100%; display:block; border:1px solid var(--line-faint); pointer-events:none;"></video>
-               </div>`
-            : `<img src="${src}" onclick="openLightbox(${i})" style="width:100%; display:block; margin-bottom:1rem; border:1px solid var(--line-faint); cursor:pointer;">`;
-        };
-        return `
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:2rem; align-items:start;">
-          <div>${left.map((src) => renderItem(src, p.images.indexOf(src))).join('')}</div>
-          <div>${right.map((src) => renderItem(src, p.images.indexOf(src))).join('')}</div>
-        </div>`;
-      })() : ''}
+      <div id="case-gallery" style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:2rem; align-items:start;">
+        <div id="col-left"></div>
+        <div id="col-right"></div>
+      </div>
     `;
 
     lightboxImages = p.images || [];
-    initAutoplayVideos();
 
     document.getElementById('case-study-view').classList.remove('hidden');
     window.scrollTo(0,0);
+
+    if (p.images && p.images.length) {
+      const items = await loadMediaDimensions(p.images);
+      const leftCol = [];
+      const rightCol = [];
+      let leftHeight = 0;
+      let rightHeight = 0;
+      const gapRatio = 0.03;
+
+      items.forEach((item) => {
+        if (leftHeight <= rightHeight) {
+          leftCol.push(item);
+          leftHeight += item.ratio + gapRatio;
+        } else {
+          rightCol.push(item);
+          rightHeight += item.ratio + gapRatio;
+        }
+      });
+
+      const renderItem = ({ src, index, isVideo }) => isVideo
+        ? `<div onclick="openLightbox(${index})" style="cursor:pointer; margin-bottom:1rem;">
+             <video src="${src}" playsinline muted class="case-media-video" style="width:100%; display:block; border:1px solid var(--line-faint); pointer-events:none;"></video>
+           </div>`
+        : `<img src="${src}" onclick="openLightbox(${index})" style="width:100%; display:block; margin-bottom:1rem; border:1px solid var(--line-faint); cursor:pointer;">`;
+
+      document.getElementById('col-left').innerHTML = leftCol.map(renderItem).join('');
+      document.getElementById('col-right').innerHTML = rightCol.map(renderItem).join('');
+      initAutoplayVideos();
+    }
   }
 
   const teaser = document.getElementById('teaser-container');
