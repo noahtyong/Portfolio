@@ -99,17 +99,32 @@
     background: rgba(0,0,0,0.92); 
     align-items: center; 
     justify-content: center;
+    gap: 2.5rem;
+    padding: 3rem 5rem;
   }
   
   #lightbox.active { display: flex; }
+  #lightbox-media-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+  }
+  #lightbox-media-wrap img,
+  #lightbox-media-wrap video,
   #lightbox-media { max-width: 90vw; max-height: 88vh; object-fit: contain; border: 1px solid var(--line); }
+  #lightbox.has-caption {
+    justify-content: flex-start;
+  }
+  #lightbox.has-caption #lightbox-media-wrap img,
+  #lightbox.has-caption #lightbox-media-wrap video {
+    max-width: 62vw;
+    max-height: 85vh;
+  }
   #lightbox-caption {
     display: none;
-    position: fixed;
-    left: 5.5rem;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 24vw;
+    width: 25vw;
+    flex-shrink: 0;
     color: var(--text);
     font-family: 'DM Sans', sans-serif;
     font-size: 0.95rem;
@@ -139,11 +154,20 @@
   @media (max-width: 860px) {
     #lightbox.has-caption {
       flex-direction: column;
+      justify-content: center;
       gap: 1rem;
+      padding: 3rem 1.5rem;
+    }
+    #lightbox.has-caption #lightbox-media-wrap {
+      order: 1;
+    }
+    #lightbox.has-caption #lightbox-media-wrap img,
+    #lightbox.has-caption #lightbox-media-wrap video {
+      max-width: 88vw;
+      max-height: 65vh;
     }
     #lightbox.has-caption #lightbox-caption {
-      position: static;
-      transform: none;
+      order: 2;
       width: 85vw;
       text-align: center;
     }
@@ -288,8 +312,8 @@
 <div id="lightbox">
   <button id="lightbox-close" onclick="closeLightbox()">✕ CLOSE</button>
   <button id="lightbox-prev" onclick="lightboxNav(-1)">←</button>
-  <div id="lightbox-media-wrap"></div>
   <div id="lightbox-caption"></div>
+  <div id="lightbox-media-wrap"></div>
   <button id="lightbox-next" onclick="lightboxNav(1)">→</button>
 </div>
 
@@ -299,7 +323,7 @@
       id: 1, title: 'Delta Elevator Work (overview)', tags: 'Design for Manufacturing • Parametric Design',
       summary: 'Overview of projects and stuff learned at Delta Elevator',
       detail: 'Delta Elevator designs, manufactures, and installs elevators in southern Ontario, from hydraulic lifts to high-rise traction elevators.<br /><br />During my time at Delta Elevator, I:<br /><ul style="padding-left: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem;"><li>Produced and revised part drawings, work orders, work instructions, and bills of materials in AutoCAD, Inventor, and Foxit PDF Editor.</li><li>Drove an initiative to optimize sheet metal forming on the shop floor by empirically finding the bend deduction (BD) factor and correcting the existing value in Autodesk Inventor.<ul style="padding-left: 1.5rem; margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.4rem; list-style-type: circle;"><li>Designed testing procedure</li><li>Produced 3D models and work order drawings in Inventor</li><li>Problem solved to minimize material use in testing procedure</li><li>Updated CAD sheet metal settings based on results, then drafted a formal report to share findings with company</li></ul></li><li>Engineered and FEA-validated a wall-mounted bracket to support an I-beam and hoist 5000lbs elevator equipment. Achieved a minimum safety factor of 4.5x. Designed it to be configurable for hoisting at various angles.</li><li>Automated creation of 100+ CAD file configurations using Inventor iLogic, saving 20+ hours of labour.</li><li>Revised entrance field drawings for clearer on-site assembly.</li><li>Collaborated in-person and via Teams, Autodesk Vault, and network servers.</li></ul>',
-      images: ['PitSketch.png', 'UniversalHoistingBracket.mp4', 'DeltaEntranceAssy.png', 'ElevatorAssy.png', { src: 'DeltaFEA.png', caption: 'Inventor Stress Study on a wall-mounted bracket. The bracket is designed with a 4.5x simulated safety factor to support an I-beam and hoist a load up to 5000lbs. The bracket is designed with two degrees of freedom; it can tilt the beam to match the hoisting angle and be mounted on adjacent walls as needed when hoisting equipment.'}, 'C-Channel.png', 'RadiusGaugeAssembly.png', 'ElevationView.png']
+      images: ['PitSketch.png', 'UniversalHoistingBracket.mp4', 'DeltaEntranceAssy.png', 'ElevatorAssy.png', { src: 'DeltaFEA.png', caption: 'Inventor Stress Study on a wall-mounted bracket. The bracket is designed with a 4.5x simulated safety factor to support an I-beam and hoist a load up to 5000lbs. The bracket is designed with two degrees of freedom; it can tilt the beam to match the hoisting angle and be mounted on adjacent walls as needed when hoisting equipment.' }, 'C-Channel.png', 'RadiusGaugeAssembly.png', 'ElevationView.png']
     },
     {
       id: 2, title: 'MCW Work (overview)', tags: 'Coordination • CAD',
@@ -480,6 +504,7 @@
     lightboxIndex = index;
     renderLightbox();
     document.getElementById('lightbox').classList.add('active');
+    document.querySelectorAll('.case-media-video').forEach(v => v.style.visibility = 'hidden');
   }
 
   
@@ -489,8 +514,8 @@
     const caption = getMediaCaption(item).trim();
     const isVideo = /\.(mp4|webm|mov)$/i.test(src);
     document.getElementById('lightbox-media-wrap').innerHTML = isVideo
-      ? `<video src="${src}" controls autoplay style="max-width:90vw; max-height:88vh;"></video>`
-      : `<img src="${src}" style="max-width:90vw; max-height:88vh; object-fit:contain; border:1px solid var(--line);">`;
+      ? `<video src="${src}" controls autoplay></video>`
+      : `<img src="${src}">`;
     const lightboxEl = document.getElementById('lightbox');
     const captionEl = document.getElementById('lightbox-caption');
     if (caption) {
@@ -516,6 +541,7 @@
     document.getElementById('lightbox').classList.remove('has-caption');
     document.getElementById('lightbox-caption').textContent = '';
     document.getElementById('lightbox-media-wrap').innerHTML = '';
+    document.querySelectorAll('.case-media-video').forEach(v => v.style.visibility = 'visible');
   }
   
   document.getElementById('lightbox').addEventListener('click', function(e) {
@@ -526,21 +552,6 @@
     if (e.key === 'ArrowLeft') lightboxNav(-1);
     if (e.key === 'ArrowRight') lightboxNav(1);
   });
-
-  function openLightbox(index) {
-    lightboxIndex = index;
-    renderLightbox();
-    document.getElementById('lightbox').classList.add('active');
-    document.querySelectorAll('.case-media-video').forEach(v => v.style.visibility = 'hidden');
-  }
-  
-  function closeLightbox() {
-    document.getElementById('lightbox').classList.remove('active');
-    document.getElementById('lightbox').classList.remove('has-caption');
-    document.getElementById('lightbox-caption').textContent = '';
-    document.getElementById('lightbox-media-wrap').innerHTML = '';
-    document.querySelectorAll('.case-media-video').forEach(v => v.style.visibility = 'visible');
-  }
 
   function initAutoplayVideos() {
     const videos = document.querySelectorAll('.case-media-video');
