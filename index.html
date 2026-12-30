@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -124,7 +125,7 @@
   #lightbox-caption {
     display: none;
     width: 23vw;
-    margin-left: 0;
+    margin-left: 1rem;
     flex-shrink: 0;
     color: var(--text);
     font-family: 'DM Sans', sans-serif;
@@ -170,8 +171,54 @@
     #lightbox.has-caption #lightbox-caption {
       order: 2;
       width: 85vw;
+      margin-left: 0;
       text-align: center;
     }
+  }
+
+  /* Code Blocks */
+  .code-panel {
+    margin-top: 2rem;
+    background: var(--bg2);
+    border: 1px solid var(--line);
+  }
+  .code-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.7rem 1.2rem;
+    border-bottom: 1px solid var(--line-faint);
+    font-family: 'Azeret Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--amber);
+    letter-spacing: 0.08em;
+  }
+  .code-actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+  .code-copy-btn, .code-repo-link {
+    background: none;
+    border: 1px solid var(--line);
+    color: var(--text);
+    font-family: 'Azeret Mono', monospace;
+    font-size: 0.65rem;
+    padding: 0.3rem 0.7rem;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .code-copy-btn:hover, .code-repo-link:hover {
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+  .code-panel pre {
+    padding: 1.2rem;
+    overflow-x: auto;
+    font-family: 'Azeret Mono', monospace;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: var(--white);
   }
 </style>
 </head>
@@ -323,8 +370,8 @@
     {
       id: 1, title: 'Delta Elevator Work (overview)', tags: 'Design for Manufacturing • Parametric Design',
       summary: 'Overview of projects and stuff learned at Delta Elevator',
-      detail: 'Delta Elevator designs, manufactures, and installs elevators in southern Ontario, from hydraulic lifts to high-rise traction elevators.<br /><br />During my time at Delta Elevator, I:<br /><ul style="padding-left: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem;"><li>Produced and revised part drawings, work orders, work instructions, and bills of materials in AutoCAD, Inventor, and Foxit PDF Editor.</li><li>Drove an initiative to optimize sheet metal forming on the shop floor by empirically finding the bend deduction (BD) factor and correcting the existing value in Autodesk Inventor.<ul style="padding-left: 1.5rem; margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.4rem; list-style-type: circle;"><li>Designed testing procedure</li><li>Produced 3D models and work order drawings in Inventor</li><li>Problem solved to minimize material use in testing procedure</li><li>Updated CAD sheet metal settings based on results, then drafted a formal report to share findings with company</li></ul></li><li>Engineered and FEA-validated a wall-mounted bracket to support an I-beam and hoist 5000lbs elevator equipment. Achieved a minimum safety factor of 4.5x. Designed it to be configurable for hoisting at various angles.</li><li>Automated creation of 100+ CAD file configurations using Inventor iLogic, saving 20+ hours of labour.</li><li>Added exploded views and multi-level BoMs to field drawings for clearer on-site assembly.</li><li>Collaborated in-person and via Teams, Autodesk Vault, and network servers.</li></ul>Click on the images below!',
-      images: [{ src: 'PitSketch.png', caption: 'An elevator approval drawing to describe how the cab is to sit in the hoistway.'}, { src: 'UniversalHoistingBracket.mp4', caption: 'A presentation file portraying a wall-mounted bracket with two degrees of freedom. It is designed to support a load of up to 5000lbs.'}, { src: 'DeltaFEA.png', caption: 'Inventor Stress Study on a wall-mounted bracket. The bracket is designed with a 4.5x simulated safety factor to support an I-beam and hoist a load of up to 5000lbs. The bracket is designed with two degrees of freedom; it can tilt the beam to match the hoisting plane and yaw to be mounted on adjacent walls as needed when hoisting.' }, { src: 'C-Channel.png', caption: 'Test parts work order for sheet metal forming initiative.'}, { src: 'RadiusGaugeAssembly.png', caption: 'Radius gauge work order to measure bend radii of test parts for sheet metal forming initiative.'}, {src: 'ElevationView.png', caption: 'An elevator approval drawing to show elevations of the hoistway, rails, brackets, floors, and more.'}]
+      detail: 'Delta Elevator designs, manufactures, and installs elevators in southern Ontario, from hydraulic lifts to high-rise traction elevators.<br /><br />During my time at Delta Elevator, I:<br /><ul style="padding-left: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem;"><li>Produced and revised part drawings, work orders, work instructions, and bills of materials in AutoCAD, Inventor, and Foxit PDF Editor.</li><li>Drove an initiative to optimize sheet metal forming on the shop floor by empirically finding the bend deduction (BD) factor and correcting the existing value in Autodesk Inventor.<ul style="padding-left: 1.5rem; margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.4rem; list-style-type: circle;"><li>Designed testing procedure</li><li>Produced 3D models and work order drawings in Inventor</li><li>Problem solved to minimize material use in testing procedure</li><li>Updated CAD sheet metal settings based on results, then drafted a formal report to share findings with company</li></ul></li><li>Engineered and FEA-validated a wall-mounted bracket to support an I-beam and hoist 5000lbs elevator equipment. Achieved a minimum safety factor of 4.5x. Designed it to be configurable for hoisting at various angles.</li><li>Automated creation of 100+ CAD file configurations using Inventor iLogic, saving 20+ hours of labour.</li><li>Revised entrance field drawings for clearer on-site assembly.</li><li>Collaborated in-person and via Teams, Autodesk Vault, and network servers.</li></ul>',
+      images: ['PitSketch.png', 'UniversalHoistingBracket.mp4', { src: 'DeltaFEA.png', caption: 'Inventor Stress Study on a wall-mounted bracket. The bracket is designed with a 4.5x simulated safety factor to support an I-beam and hoist a load of up to 5000lbs. The bracket is designed with two degrees of freedom; it can tilt the beam to match the hoisting angle and be yaw to be mounted on adjacent walls as needed when hoisting.' }, 'C-Channel.png', 'RadiusGaugeAssembly.png', 'ElevationView.png']
     },
     {
       id: 2, title: 'MCW Work (overview)', tags: 'Coordination • CAD',
@@ -335,14 +382,14 @@
     { 
       id: 3, title: 'Miscellaneous', tags: 'SolidWorks • Arduino • Fusion • CNC Mill', 
       summary: 'Just for Fun!', 
-      detail: 'Designing things for my roommates and friends, and learning software and CAD shortcuts along the way! Click the images below to learn more.',
-      images: [{ src: 'BottleCage.jpg', caption: 'A bike bottle cage designed to hold a 1L steel Owala waterbottle. Made from PETG and printed on a Bambu P1S with a gyroid infill pattern.'}, { src: 'GarminChargerPortfolio.png', caption: 'A charging dock for a Garmin Fenix 7 Pro.'}, { src: 'turbofan.png', caption: 'A work-in-progress turbofan for a commercial airliner.'}, { src: 'exploded-view.mp4', caption: 'Animated exploded view of work-in-progress turbofan for a commercial airliner.'}, 'animation.mp4', { src: 'PaddleFusion.png', caption: 'Design in Fusion for a custom engraved pickleball paddle.'}, { src: 'PaddleSetup.HEIC', caption: 'Custom pickleball paddle engraving setup on the Shapeoko CNC mill.'}, { src: 'PaddleVid.mp4', caption: 'Custom pickleball paddle name engraving with a Shapeoko CNC mill.'}, { src: 'image (11).png', caption: 'SolidWorks design of an Arduino case for a heart rate tracker accessory.'}, { src: 'BFE226B3-9FCC-4FCC-924C-2F2C7ED1FE03 (1).JPG', caption: 'Arduino case printed from PLA'}]
+      detail: 'Designing things for my roommates and friends, and learning software and CAD shortcuts along the way!',
+      images: ['BottleCage.jpg', 'GarminChargerPortfolio.png', 'turbofan.png', 'exploded-view.mp4', 'animation.mp4', 'PaddleFusion.png', 'PaddleSetup.HEIC', 'PaddleVid.mp4', 'image (11).png', 'BFE226B3-9FCC-4FCC-924C-2F2C7ED1FE03 (1).JPG']
     },
     { 
       id: 4, title: 'Waterloo Rocketry', tags: 'DFM • SolidWorks', 
       summary: 'Propulsion Subteam Member', 
       detail: 'There is always something to learn when I work with Propulsion. More often than not, this learning is applicable to the task at hand.<br /><br />For example, while designing drawer dividers to organize fittings, an upper-year teammate emphasized the importance of design for manufacturing. They suggested a simple sheet metal approach that saved me hours of CAD work, introduced me to water jet cutting, and resulted in a more robust final design.',
-      images: [{ src: 'image (9).png', captin: 'A snap-fit clip with a resting clearance fit to hold drawer dividers in place.'}, { src: 'image (8).png', caption: 'Configurable, drawer-divided container to house hardware during transportation.'}, { src: 'Screenshot 2025-12-03 231639.png', caption: 'Stablizer for existing drawer dividers to reinforce support during transportation.'}, { src: '03 - SupportsDemo (1).mov', caption: 'The stabilizers for existing drawer dividers in action. The dividers are cheap, reliable, and printed from PETG on a Bambu P1S.'}]
+      images: ['image (9).png', 'image (8).png', 'Screenshot 2025-12-03 231639.png', '03 - SupportsDemo (1).mov']
     },
     { 
       id: 5, title: 'Coursework CAD', tags: 'AutoCAD • SolidWorks • DFM', 
@@ -360,7 +407,7 @@
       id: 7, title: 'Toy Cannon Project', tags: 'Iterative Design • DFM', 
       summary: 'Rapid Fire Cannon Prototype Developed for Proof of Feasibility', 
       detail: 'Proving mechanical feasibility of a toy cannon that continuously fires via a rotating crank is no easy task. This project was the epitome of iteration and rapid prototyping.<br /><br />I had to learn the hard way that fast iteration and fallback are more effective than committing to a single idea until it fails. I will never forget that moment, designing the load cell mechanism, where I gave up fake, first-try perfection and opted instead for iterative testing and concrete progress.<br /><br />Additionally, I learned first-hand the importance of designing for manufacturing. I chose an acrylic tube for the gun barrel because I believed the transparency would make prototyping easier; this was a mistake. Acrylic is a nightmare to machine and manipulate because of its brittleness, and a lot of time was spent repairing cracks in the tube with epoxy. After testing, many of the wooden components also had to be switched for metal counterparts to support the loads needed to compress the spring. A lot of time could have been saved by considering the manufacturability of the initial design.',
-      images: [{ src: 'Screenshot 2025-11-17 140629.png', caption: 'A snail cam was used to repeatedly load and release a spring, launching projectiles repeatedly.'}, 'Screenshot 2025-11-17 140341.png', 'IMG_5624.jpeg', 'IMG_5635.jpeg', 'IMG_5643.jpeg', 'IMG_5656.jpeg', 'IMG_5667.jpeg', 'IMG_5662.jpeg', 'IMG_5663.jpeg', 'IMG_5667.jpeg']
+      images: ['Screenshot 2025-11-17 140629.png', 'Screenshot 2025-11-17 140341.png', 'IMG_5624.jpeg', 'IMG_5635.jpeg', 'IMG_5643.jpeg', 'IMG_5656.jpeg', 'IMG_5667.jpeg', 'IMG_5662.jpeg', 'IMG_5663.jpeg', 'IMG_5667.jpeg']
     },
     { 
       id: 8, title: 'TT Motor Dynamometer', tags: 'Teamwork • Physics Principles • 3D Printing', 
@@ -373,6 +420,18 @@
       summary: 'Intro to Rocketry', 
       detail: 'An incredibly fun was to spend a Saturday.<br /><br />A lot of time was put into simulating the model rocket in OpenRocket. Despite this, the team and I did not consider the cutting precision for the fins and nose cone, and our rocket veered off course as a result.<br /><br />As it turns out, details and manufacturing feasibility matter when objects move fast or, more broadly, when the stakes are high!',
       images: ['IMG_5286.jpeg', 'IMG_5284.jpeg']
+    },
+    {
+      id: 10,
+      title: 'Portfolio Trade Parser',
+      tags: 'Google Apps Script • Automation',
+      summary: 'Parses trade and transfer email notifications into Google Sheets for portfolio tracking.',
+      detail: 'Automated ingestion and normalization of recurring trade and transfer alerts into a personal tracking spreadsheet, avoiding manual entry.',
+      code: {
+        language: 'JavaScript (Apps Script)',
+        snippet: `function syncTradeAlerts() {\n  const threads = GmailApp.search('label:trades is:unread');\n  const sheet = SpreadsheetApp.getActiveSheet();\n\n  threads.forEach(thread => {\n    const body = thread.getMessages().pop().getPlainBody();\n    const match = body.match(/(BUY|SELL)\\s+([A-Z.]+)\\s+([0-9.]+)/);\n    if (match) {\n      sheet.appendRow([new Date(), match[1], match[2], Number(match[3])]);\n    }\n    thread.markRead();\n  });\n}`
+      },
+      images: []
     }
   ];
 
@@ -382,6 +441,23 @@
 
   function getMediaCaption(item) {
     return typeof item === 'object' && item !== null && item.caption ? item.caption : '';
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&')
+      .replace(/</g, '<')
+      .replace(/>/g, '>');
+  }
+
+  function copyCodeSnippet(btn, id) {
+    const p = projects.find(item => item.id === id);
+    if (!p || !p.code) return;
+    navigator.clipboard.writeText(p.code.snippet).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = 'COPIED';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
   }
 
   function hideAll() { ['home-view', 'works-view', 'case-study-view'].forEach(id => document.getElementById(id).classList.add('hidden')); }
@@ -433,7 +509,19 @@
       <h1 style="font-family: 'Archivo Black'; margin-bottom: 1rem;">${p.title}</h1>
       <span style="font-family: 'Azeret Mono'; color: var(--amber);">${p.tags}</span>
       <p style="margin-top: 2rem; max-width: 800px; line-height: 1.8;">${p.detail}</p><br />
-      <hr style="border-color: var(--line);" />
+      ${p.code ? `
+        <div class="code-panel">
+          <div class="code-header">
+            <span>${escapeHtml(p.code.language || 'CODE')}</span>
+            <div class="code-actions">
+              <button type="button" class="code-copy-btn" onclick="copyCodeSnippet(this, ${p.id})">COPY</button>
+              ${p.repoUrl ? `<a href="${escapeHtml(p.repoUrl)}" target="_blank" rel="noopener" class="code-repo-link">REPO →</a>` : ''}
+            </div>
+          </div>
+          <pre><code>${escapeHtml(p.code.snippet)}</code></pre>
+        </div>
+      ` : ''}
+      <hr style="border-color: var(--line); margin-top: 2rem;" />
       <div id="case-gallery" style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:2rem; align-items:start;">
         <div id="col-left"></div>
         <div id="col-right"></div>
@@ -481,7 +569,7 @@
   projects.slice(0, 3).forEach((p) => {
     const teaserCard = ` 
       <div class="project-card" onclick="showCaseStudy(${p.id}, 'home')">
-        <span style="font-family: 'Azeret Mono'; font-size: 0.65rem; color: var(--amber);">${p.tags}</span>
+        <span style="font-family: 'Azeret Mono'; font-size: 0.65rem; color: var(--amber);">${p.tags}${p.code ? ' • CODE' : ''}</span>
         <h3 style="margin: 0.8rem 0; font-family: 'Archivo Black'; font-size: 1.4rem;">${p.title}</h3>
         <p style="font-size: 0.85rem; color: var(--text-muted);">${p.summary}</p>
       </div>`;
@@ -491,7 +579,7 @@
   projects.forEach((p) => {
       const fullCard = `
         <div class="project-card" onclick="showCaseStudy(${p.id}, 'works')">
-          <span style="font-family: 'Azeret Mono'; font-size: 0.65rem; color: var(--amber);">${p.tags}</span>
+          <span style="font-family: 'Azeret Mono'; font-size: 0.65rem; color: var(--amber);">${p.tags}${p.code ? ' • CODE' : ''}</span>
           <h3 style="margin: 0.8rem 0; font-family: 'Archivo Black'; font-size: 1.4rem;">${p.title}</h3>
           <p style="font-size: 0.85rem; color: var(--text-muted);">${p.summary}</p>
         </div>`;
