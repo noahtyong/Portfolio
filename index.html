@@ -392,7 +392,7 @@
         language: 'JavaScript (Apps Script)',
         snippet: `function syncTradeAlerts() {\n  const threads = GmailApp.search('label:trades is:unread');\n  const sheet = SpreadsheetApp.getActiveSheet();\n\n  threads.forEach(thread => {\n    const body = thread.getMessages().pop().getPlainBody();\n    const match = body.match(/(BUY|SELL)\\s+([A-Z.]+)\\s+([0-9.]+)/);\n    if (match) {\n      sheet.appendRow([new Date(), match[1], match[2], Number(match[3])]);\n    }\n    thread.markRead();\n  });\n}`
       },
-      images: []
+      images: [ { src: 'StockTransactions.jpeg', caption: 'An automated stock portfolio transactions log using Google Apps Script. Reports the transaction, when it took place, in which account, and more.' }, { src: 'MarketExposure.jpeg', caption: 'A live-ish pie chart displaying my portfolio\'s market exposure between domestic, american, developed, and emerging markets. Data is derived from my bought shares less sold shares, multipled by price (updated every 15 minutes). Incorporates ETFs into the calculation by defining market weightings for individual ETFs.' } ]
     },
     { 
       id: 5, title: 'Waterloo Rocketry', tags: 'DFM • SolidWorks', 
