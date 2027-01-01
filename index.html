@@ -441,20 +441,30 @@
       detail: 'This project taught me two main things: that testing takes a long time, and that testing is just as important as designing and building. A build is not successful if it does not meet the desired design specifications.<br /><br />Testing code and VEX sensors took a lot of perseverance and required the collective effort of all group members. Resolving mechanical issues, like leaky valves, mixer integration issues, and VEX bumper sesning inconsistencies, were all done in the pursuit of satisfying the design specifications.',
       images: ['B773888C-4C60-457A-8DD8-88DAFA66227B.JPG', '8AD8F35C-CB0B-4D9E-B4AB-7EF80D0FF684.JPG', '37B0E215-1179-45AC-A3DF-C62E73E08369.JPG']
     },
+    {
+      id: 8, title: 'Instagram Follower Checker', tags: 'C++, File I/O, CLI Tool',
+      summary: 'Compares exported Instagram following and followers text files to identify accounts that do not follow back.',
+      detail: 'Streams following.txt and followers.txt using std::ifstream, validates file handles, and performs a nested stream comparison with seekg resets to print non-reciprocal accounts.',
+      code: {
+        language: 'C++',
+        snippet: `/* \nProgram checks for people that don't follow you back\nAlter file reading as needed to suit txt file export from Instagram\n*/\n#include <iostream>\n#include <cstdlib>\n#include <cmath>\n#include <fstream>\nusing namespace std;\n\nbool checkFileOpen(ifstream & fin, string fileType)\n{\n\tif (!fin) {\n\t\tcout << fileType << " could not be opened" << endl;\n\t\treturn false;\n\t}\n\treturn true;\n}\n\nint main()\n{\n\tifstream fin1("following.txt");\n\tifstream fin2("followers.txt");\n\n\tif (checkFileOpen(fin1, "Following") == false || checkFileOpen(fin2, "Followers") == false)\n\t{\n\t\treturn EXIT_FAILURE;\n\t}\n\n\tcout << "List of people not following back:" << endl;\n\n\tstring following = "", link = "", month = "", day = "", year = "", time = "", ampm = "";\n\twhile (fin1 >> following >> link >> month >> day >> year >> time >> ampm)\n\t{\n\t\tbool match = false;\n\t\tstring follower = "", month = "", day = "", year = "", time = "", ampm = "";\n\t\twhile (fin2 >> follower >> month >> day >> year >> time >> ampm)\n\t\t{\n\t\t\tif (following == follower)\n\t\t\t{\n\t\t\t\tmatch = true;\n\t\t\t\tbreak;\n\t\t\t}\n\n\t\t}\n\t\tif (match == false)\n\t\t{\n\t\t\tcout << following << endl;\n\t\t}\n\t\tfin2.clear();\n\t\tfin2.seekg(0);\n\t}\n\n\tfin1.close();\n\tfin2.close();\n\treturn EXIT_SUCCESS;\n}`,
+      },
+      images: [],
+    },
     { 
-      id: 8, title: 'Toy Cannon Project', tags: 'Iterative Design • DFM', 
+      id: 9, title: 'Toy Cannon Project', tags: 'Iterative Design • DFM', 
       summary: 'Rapid Fire Cannon Prototype Developed for Proof of Feasibility', 
       detail: 'Proving mechanical feasibility of a toy cannon that continuously fires via a rotating crank is no easy task. This project was the epitome of iteration and rapid prototyping.<br /><br />I had to learn the hard way that fast iteration and fallback are more effective than committing to a single idea until it fails. I will never forget that moment, designing the load cell mechanism, where I gave up fake, first-try perfection and opted instead for iterative testing and concrete progress.<br /><br />Additionally, I learned first-hand the importance of designing for manufacturing. I chose an acrylic tube for the gun barrel because I believed the transparency would make prototyping easier; this was a mistake. Acrylic is a nightmare to machine and manipulate because of its brittleness, and a lot of time was spent repairing cracks in the tube with epoxy. After testing, many of the wooden components also had to be switched for metal counterparts to support the loads needed to compress the spring. A lot of time could have been saved by considering the manufacturability of the initial design.',
       images: ['Screenshot 2025-11-17 140629.png', 'Screenshot 2025-11-17 140341.png', 'IMG_5624.jpeg', 'IMG_5635.jpeg', 'IMG_5643.jpeg', 'IMG_5656.jpeg', 'IMG_5667.jpeg', 'IMG_5662.jpeg', 'IMG_5663.jpeg', 'IMG_5667.jpeg']
     },
     { 
-      id: 9, title: 'TT Motor Dynamometer', tags: 'Teamwork • Physics Principles • 3D Printing', 
+      id: 10, title: 'TT Motor Dynamometer', tags: 'Teamwork • Physics Principles • 3D Printing', 
       summary: 'Improvised, Low Cost Dynamometer', 
       detail: 'The team was provided with some metal beams, plastic connectors, aluminum dowels, string, cups, a TT motor, and a whole lot of room for creativity.<br /><br />For this project, we quickly learned that it was crucial for everyone to be heard. Problems were solved more quickly and with greater rigour when we had a larger and more diverse pool of ideas to draw from.',
       images: ['20250922_182014834_iOS.jpeg', '20250922_181948797_iOS.jpeg', '20250922_182054358_iOS.jpeg']
     },
     { 
-      id: 10, title: 'Model Rocket Competition', tags: 'Simulation • Fun', 
+      id: 11, title: 'Model Rocket Competition', tags: 'Simulation • Fun', 
       summary: 'Intro to Rocketry', 
       detail: 'An incredibly fun was to spend a Saturday.<br /><br />A lot of time was put into simulating the model rocket in OpenRocket. Despite this, the team and I did not consider the cutting precision for the fins and nose cone, and our rocket veered off course as a result.<br /><br />As it turns out, details and manufacturing feasibility matter when objects move fast or, more broadly, when the stakes are high!',
       images: ['IMG_5286.jpeg', 'IMG_5284.jpeg']
