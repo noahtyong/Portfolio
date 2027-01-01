@@ -231,6 +231,21 @@
     line-height: 1.6;
     color: var(--white);
   }
+  .code-panel pre.is-collapsed {
+    max-height: 29rem;
+    overflow-y: hidden;
+    position: relative;
+  }
+  .code-panel pre.is-collapsed::after {
+    content: '';
+    position: sticky;
+    display: block;
+    bottom: -1.2rem;
+    height: 3.5rem;
+    margin-top: -3.5rem;
+    background: linear-gradient(transparent, var(--bg2));
+    pointer-events: none;
+  }
 </style>
 </head>
 <body>
@@ -377,6 +392,8 @@
 </div>
 
 <script>
+  const CODE_PREVIEW_LINES = 20;
+
   const projects = [
     {
       id: 1, title: 'Delta Elevator Work (overview)', tags: 'Design for Manufacturing • Parametric Design',
@@ -396,53 +413,51 @@
       detail: 'Designing things for my roommates and friends, and learning software and CAD shortcuts along the way!',
       images: ['BottleCage.jpg', 'GarminChargerPortfolio.png', 'turbofan.png', 'exploded-view.mp4', 'animation.mp4', 'PaddleFusion.png', 'PaddleSetup.HEIC', 'PaddleVid.mp4', 'image (11).png', 'BFE226B3-9FCC-4FCC-924C-2F2C7ED1FE03 (1).JPG']
     },
+    {
+      id: 4, title: 'Portfolio Trade Parser', tags: 'Google Apps Script • Automation',
+      summary: 'Parses trade and transfer email notifications into Google Sheets for portfolio tracking.',
+      detail: 'Automated ingestion and normalization of recurring trade and transfer alerts into a personal tracking spreadsheet, avoiding manual entry.',
+      code: {
+        language: 'JavaScript (Apps Script)',
+        snippet: `/**\n * Master Script v6.17: Line-Anchored Transfer Parser Edition.\n * UPDATED: Anchored From/To regexes to line start (^ with /im flag) so "To" does not\n * falsely match "Transitory" inside "Investment Transitory (Savings)".\n */\nfunction recordWealthsimpleActivityFromGmail() {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  const logSheet = ss.getSheetByName("Log");\n  const contribSheet = ss.getSheetByName("Contributions");\n  const recurSheet = ss.getSheetByName("Recurring Investments");\n  const systemSheet = ss.getSheetByName("System_Data");\n  \n  const tradeLabelName = "Wealthsimple Investments";\n  const transferLabelName = "Wealthsimple Transfers";\n\n  if (!systemSheet) {\n    const sheet = ss.insertSheet("System_Data");\n    sheet.hideSheet();\n    sheet.appendRow(["Processed Message IDs"]);\n  }\n  const processedIds = new Set(ss.getSheetByName("System_Data").getDataRange().getValues().flat().map(id => String(id)));\n\n  // Load Recurring Settings\n  const recurringList = recurSheet ? recurSheet.getRange("A2:D" + recurSheet.getLastRow()).getValues() : [];\n\n  const accountMapping = {\n    "TFSA": "TFSA", "RRSP": "RRSP", "FHSA": "FHSA",\n    "Taxed Investments": "Non-registered",\n    "Nathan's Investments": "Non-registered"\n  };\n\n  const tradeLabel = GmailApp.getUserLabelByName(tradeLabelName);\n  if (tradeLabel && logSheet) {\n    let tradeThreads = GmailApp.search(\`label:"\${tradeLabelName}" newer_than:100d\`, 0, 100);\n    processTradeEmails(tradeThreads, logSheet, processedIds, accountMapping, ss, recurringList);\n  }\n\n  // Query Gmail Labels as well as direct search terms for Wealthsimple transfer subjects\n  const transferLabel = GmailApp.getUserLabelByName(transferLabelName);\n  let transferQuery = \`from:notifications@o.wealthsimple.com (subject:"Your transfer is complete!" OR subject:"You made a transfer") newer_than:100d\`;\n  if (transferLabel) {\n    transferQuery = \`label:"\${transferLabelName}" OR (\${transferQuery})\`;\n  }\n  \n  if (contribSheet) {\n    let transferThreads = GmailApp.search(transferQuery, 0, 100);\n    processTransferEmails(transferThreads, contribSheet, processedIds, ss);\n  }\n}\n\nfunction processTradeEmails(threads, logSheet, processedIds, accountMapping, ss, recurringList) {\n  const systemSheet = ss.getSheetByName("System_Data");\n  threads.forEach(thread => {\n    thread.getMessages().forEach(msg => {\n      const msgId = String(msg.getId());\n      if (processedIds.has(msgId)) return;\n      const body = msg.getPlainBody();\n      if (!body.includes("Symbol:")) return;\n\n      const dateMatch = body.match(/Time:\\s+([A-Za-z]+\\s+\\d{1,2},\\s+\\d{4},\\s+\\d{1,2}:\\d{2}\\s+[APM]{2})/);\n      const tradeDate = dateMatch ? new Date(dateMatch[1]) : msg.getDate();\n      const rawAccount = (body.match(/Account:\\s+([^\\r\\n]+)/) || [])[1].trim();\n      const accountLabel = accountMapping[rawAccount] || "Unknown";\n      \n      const tickerMatch = body.match(/Symbol:\\s+([A-Z0-9.]+)/i);\n      const rawTicker = tickerMatch ? tickerMatch[1].toUpperCase().trim() : "UNKNOWN";\n      \n      const currency = body.includes("US$") ? "USD" : "CAD";\n      const totalCost = parseFloat((body.match(/Total cost:\\s+(?:US)?\\$([\\d,.]+)/) || [0, "0"])[1].replace(',', ''));\n      const shares = parseFloat((body.match(/Shares:\\s+([\\d,.]+)/) || [0, "0"])[1].replace(',', ''));\n      const price = parseFloat((body.match(/Average price:\\s+(?:US)?\\$([\\d,.]+)/) || [0, "0"])[1].replace(',', ''));\n      \n      let isRecurring = false;\n      recurringList.forEach(row => {\n        const [setupAccount, setupTicker, setupCurrency, setupAmount] = row;\n        const cleanSetupTicker = String(setupTicker).split(".")[0].toUpperCase();\n        \n        if (setupAccount === accountLabel && \n            rawTicker === cleanSetupTicker && \n            setupCurrency === currency && \n            Math.abs(setupAmount - totalCost) <= 0.05) { \n          isRecurring = true;\n        }\n      });\n\n      let note = "Auto-synced.";\n      if (isRecurring) note += "\\nRecurring investment.";\n      if (rawAccount === "Nathan's Investments") note += "\\nNathan's investment.";\n\n      const rowNum = 2;\n      let nameFormula = (currency === "CAD") \n        ? \`=IFERROR(GOOGLEFINANCE("TSE:" & D\${rowNum}, "name"), D\${rowNum})\`\n        : \`=IFERROR(GOOGLEFINANCE("NASDAQ:" & D\${rowNum}, "name"), IFERROR(GOOGLEFINANCE("NYSE:" & D\${rowNum}, "name"), D\${rowNum}))\`;\n      let exchangeFormula = \`=IF(F\${rowNum}="CAD", 1, IF(F\${rowNum}="USD", "EnterValue", ""))\`;\n      let totalFormula = \`=G\${rowNum}*H\${rowNum}*(1+(ABS(1-I\${rowNum})))\`;\n\n      logSheet.insertRowAfter(1);\n      logSheet.getRange(rowNum, 1, 1, 11).setValues([[\n        tradeDate, accountLabel, (body.includes("Buy") ? "Buy" : "Sell"), \n        rawTicker, nameFormula, currency, price, shares, exchangeFormula, totalFormula, note\n      ]]);\n      \n      logSheet.getRange(rowNum, 1).setHorizontalAlignment("right"); \n      logSheet.getRange(rowNum, 7, 1, 4).setHorizontalAlignment("right"); \n      logSheet.getRange(rowNum, 11).setHorizontalAlignment("left").setFontStyle("italic");\n      \n      systemSheet.appendRow([msgId]);\n    });\n  });\n}\n\nfunction processTransferEmails(threads, sheet, processedIds, ss) {\n  const systemSheet = ss.getSheetByName("System_Data");\n  let newTransfers = [];\n  \n  const cleanAccountName = (rawName) => {\n    if (!rawName) return "Unknown";\n    if (rawName.includes("Nathan's Investments") || rawName.includes("Taxed Investments") || rawName.includes("Non-registered")) return "Non-Registered";\n    if (rawName.includes("Chequing") || rawName.includes("Etransfer")) return "Chequing";\n    if (rawName.includes("Investment Transitory") || rawName.includes("Cash") || rawName.includes("Savings")) return "Savings";\n    if (rawName.includes("TFSA")) return "TFSA";\n    if (rawName.includes("FHSA")) return "FHSA";\n    if (rawName.includes("RRSP")) return "RRSP";\n    return rawName.split("(")[0].trim(); \n  };\n\n  threads.forEach(thread => {\n    thread.getMessages().forEach(msg => {\n      const msgId = String(msg.getId());\n      if (!processedIds.has(msgId)) {\n        const body = msg.getPlainBody();\n        \n        // Anchored to line start (^) with multiline flag (m) so "To" ignores "Transitory"\n        const fromMatch = body.match(/^\\s*From:?\\s*[\\r\\n]*\\s*([^\\r\\n]+)/im);\n        const toMatch = body.match(/^\\s*To:?\\s*[\\r\\n]*\\s*([^\\r\\n]+)/im);\n        \n        const fromAccount = cleanAccountName(fromMatch ? fromMatch[1].trim() : "");\n        const toAccount = cleanAccountName(toMatch ? toMatch[1].trim() : "");\n        \n        const amtMatch = body.match(/(?:Amount:\\s*)?(US)?\\$([\\d,]+\\.\\d{2})(?:\\s*(CAD|USD))?/i);\n        const currency = (amtMatch && (amtMatch[1] === "US" || amtMatch[3] === "USD")) ? "USD" : "CAD";\n        const amount = amtMatch ? parseFloat(amtMatch[2].replace(/,/g, '')) : null;\n\n        if (toAccount && amount && ["TFSA", "FHSA", "RRSP", "Non-Registered", "Chequing", "Savings"].includes(toAccount)) {\n          newTransfers.push({ date: msg.getDate(), fromAccount, toAccount, currency, amount, msgId });\n        }\n      }\n    });\n  });\n\n  newTransfers.sort((a, b) => a.date - b.date);\n  newTransfers.forEach(item => {\n    sheet.insertRowAfter(1); \n    sheet.getRange(2, 1, 1, 6).setValues([[item.date, item.fromAccount, item.toAccount, item.currency, item.amount, "Auto-synced."]]);\n    sheet.getRange(2, 1).setHorizontalAlignment("right"); \n    sheet.getRange(2, 2, 1, 3).setHorizontalAlignment("left"); \n    sheet.getRange(2, 5).setHorizontalAlignment("right"); \n    sheet.getRange(2, 6).setHorizontalAlignment("left").setFontStyle("italic"); \n    systemSheet.appendRow([item.msgId]);\n  });\n}`,
+      },
+      images: [ { src: 'StockTransactions.jpeg', caption: 'An automated stock portfolio transactions log using Google Apps Script. Reports the transaction, when it took place, in which account, and more.' }, { src: 'MarketExposure.jpeg', caption: "A live-ish pie chart displaying my portfolio's market exposure between domestic, american, developed, and emerging markets. Data is derived from my bought shares less sold shares, multipled by price (updated every 15 minutes). Incorporates ETFs into the calculation by defining market weightings for individual ETFs." }]
+    },
     { 
-      id: 4, title: 'Waterloo Rocketry', tags: 'DFM • SolidWorks', 
+      id: 5, title: 'Waterloo Rocketry', tags: 'DFM • SolidWorks', 
       summary: 'Propulsion Subteam Member', 
       detail: 'There is always something to learn when I work with Propulsion. More often than not, this learning is applicable to the task at hand.<br /><br />For example, while designing drawer dividers to organize fittings, an upper-year teammate emphasized the importance of design for manufacturing. They suggested a simple sheet metal approach that saved me hours of CAD work, introduced me to water jet cutting, and resulted in a more robust final design.',
       images: ['image (9).png', 'image (8).png', 'Screenshot 2025-12-03 231639.png', '03 - SupportsDemo (1).mov']
     },
     { 
-      id: 5, title: 'Coursework CAD', tags: 'AutoCAD • SolidWorks • DFM', 
+      id: 6, title: 'Coursework CAD', tags: 'AutoCAD • SolidWorks • DFM', 
       summary: 'CAD for Class', 
       detail: 'For each of the following CAD models, I combined the theory learned from class with my own stylistic choices.<br /><br />Making these models taught me not only how to use CAD, but how to apply it effectively for simulation and manufacturing.',
       images: ['Keychain.jpg', 'Screenshot 2025-11-28 020614.png', 'Screenshot 2025-11-24 023122.png', 'Screenshot 2025-11-23 232109.png', 'image (14).png', 'image (13).png', 'image (12).png', 'shaft-guide.png', 'Screenshot 2025-12-05 082159.png']
     },
     { 
-      id: 6, title: 'VEX Drink Dispenser Project', tags: 'Teamwork • C++ • Object-Oriented Programming • Laser Cutting', 
+      id: 7, title: 'VEX Drink Dispenser Project', tags: 'Teamwork • C++ • Object-Oriented Programming • Laser Cutting', 
       summary: 'Drink Dispenser, Inventory Tracker, and Mixer made with VEX IQ parts', 
       detail: 'This project taught me two main things: that testing takes a long time, and that testing is just as important as designing and building. A build is not successful if it does not meet the desired design specifications.<br /><br />Testing code and VEX sensors took a lot of perseverance and required the collective effort of all group members. Resolving mechanical issues, like leaky valves, mixer integration issues, and VEX bumper sesning inconsistencies, were all done in the pursuit of satisfying the design specifications.',
       images: ['B773888C-4C60-457A-8DD8-88DAFA66227B.JPG', '8AD8F35C-CB0B-4D9E-B4AB-7EF80D0FF684.JPG', '37B0E215-1179-45AC-A3DF-C62E73E08369.JPG']
     },
     { 
-      id: 7, title: 'Toy Cannon Project', tags: 'Iterative Design • DFM', 
+      id: 8, title: 'Toy Cannon Project', tags: 'Iterative Design • DFM', 
       summary: 'Rapid Fire Cannon Prototype Developed for Proof of Feasibility', 
       detail: 'Proving mechanical feasibility of a toy cannon that continuously fires via a rotating crank is no easy task. This project was the epitome of iteration and rapid prototyping.<br /><br />I had to learn the hard way that fast iteration and fallback are more effective than committing to a single idea until it fails. I will never forget that moment, designing the load cell mechanism, where I gave up fake, first-try perfection and opted instead for iterative testing and concrete progress.<br /><br />Additionally, I learned first-hand the importance of designing for manufacturing. I chose an acrylic tube for the gun barrel because I believed the transparency would make prototyping easier; this was a mistake. Acrylic is a nightmare to machine and manipulate because of its brittleness, and a lot of time was spent repairing cracks in the tube with epoxy. After testing, many of the wooden components also had to be switched for metal counterparts to support the loads needed to compress the spring. A lot of time could have been saved by considering the manufacturability of the initial design.',
       images: ['Screenshot 2025-11-17 140629.png', 'Screenshot 2025-11-17 140341.png', 'IMG_5624.jpeg', 'IMG_5635.jpeg', 'IMG_5643.jpeg', 'IMG_5656.jpeg', 'IMG_5667.jpeg', 'IMG_5662.jpeg', 'IMG_5663.jpeg', 'IMG_5667.jpeg']
     },
     { 
-      id: 8, title: 'TT Motor Dynamometer', tags: 'Teamwork • Physics Principles • 3D Printing', 
+      id: 9, title: 'TT Motor Dynamometer', tags: 'Teamwork • Physics Principles • 3D Printing', 
       summary: 'Improvised, Low Cost Dynamometer', 
       detail: 'The team was provided with some metal beams, plastic connectors, aluminum dowels, string, cups, a TT motor, and a whole lot of room for creativity.<br /><br />For this project, we quickly learned that it was crucial for everyone to be heard. Problems were solved more quickly and with greater rigour when we had a larger and more diverse pool of ideas to draw from.',
       images: ['20250922_182014834_iOS.jpeg', '20250922_181948797_iOS.jpeg', '20250922_182054358_iOS.jpeg']
     },
     { 
-      id: 9, title: 'Model Rocket Competition', tags: 'Simulation • Fun', 
+      id: 10, title: 'Model Rocket Competition', tags: 'Simulation • Fun', 
       summary: 'Intro to Rocketry', 
       detail: 'An incredibly fun was to spend a Saturday.<br /><br />A lot of time was put into simulating the model rocket in OpenRocket. Despite this, the team and I did not consider the cutting precision for the fins and nose cone, and our rocket veered off course as a result.<br /><br />As it turns out, details and manufacturing feasibility matter when objects move fast or, more broadly, when the stakes are high!',
       images: ['IMG_5286.jpeg', 'IMG_5284.jpeg']
-    },
-    {
-      id: 10,
-      title: 'Portfolio Trade Parser',
-      tags: 'Google Apps Script • Automation',
-      summary: 'Parses trade and transfer email notifications into Google Sheets for portfolio tracking.',
-      detail: 'Automated ingestion and normalization of recurring trade and transfer alerts into a personal tracking spreadsheet, avoiding manual entry.',
-      code: {
-        language: 'JavaScript (Apps Script)',
-        snippet: `function syncTradeAlerts() {\n  const threads = GmailApp.search('label:trades is:unread');\n  const sheet = SpreadsheetApp.getActiveSheet();\n\n  threads.forEach(thread => {\n    const body = thread.getMessages().pop().getPlainBody();\n    const match = body.match(/(BUY|SELL)\\s+([A-Z.]+)\\s+([0-9.]+)/);\n    if (match) {\n      sheet.appendRow([new Date(), match[1], match[2], Number(match[3])]);\n    }\n    thread.markRead();\n  });\n}`
-      },
-      images: []
     }
   ];
 
@@ -461,6 +476,16 @@
       .replace(/>/g, '&gt;');
   }
 
+  function getCodeLines(snippet) {
+    return String(snippet).split('\n');
+  }
+
+  function formatCodeSnippet(snippet, expanded) {
+    const lines = getCodeLines(snippet);
+    const visibleLines = expanded ? lines : lines.slice(0, CODE_PREVIEW_LINES);
+    return escapeHtml(visibleLines.join('\n'));
+  }
+
   function copyCodeSnippet(btn, id) {
     const p = projects.find(item => item.id === id);
     if (!p || !p.code) return;
@@ -471,11 +496,16 @@
     });
   }
 
-  function toggleCodePreview(btn, id) {
-    const body = document.getElementById(`code-body-${id}`);
-    if (!body) return;
-    const isHidden = body.classList.toggle('hidden');
-    btn.textContent = isHidden ? 'SHOW CODE' : 'HIDE CODE';
+  function toggleCodeExpand(btn, id) {
+    const p = projects.find(item => item.id === id);
+    const pre = document.getElementById(`code-pre-${id}`);
+    if (!p || !p.code || !pre) return;
+    const isExpanded = btn.dataset.expanded === 'true';
+    const nextExpanded = !isExpanded;
+    btn.dataset.expanded = String(nextExpanded);
+    btn.textContent = nextExpanded ? 'COLLAPSE' : 'EXPAND';
+    pre.classList.toggle('is-collapsed', !nextExpanded);
+    pre.innerHTML = `<code>${formatCodeSnippet(p.code.snippet, nextExpanded)}</code>`;
   }
 
   function hideAll() { ['home-view', 'works-view', 'case-study-view'].forEach(id => document.getElementById(id).classList.add('hidden')); }
@@ -522,6 +552,9 @@
       backBtn.innerHTML = "&larr; BACK TO ALL PROJECTS";
       backBtn.onclick = showWorks;
     }
+
+    const totalCodeLines = p.code ? getCodeLines(p.code.snippet).length : 0;
+    const hasMoreCodeLines = totalCodeLines > CODE_PREVIEW_LINES;
     
     document.getElementById('case-study-content').innerHTML = `
       <h1 style="font-family: 'Archivo Black'; margin-bottom: 1rem;">${p.title}</h1>
@@ -530,16 +563,14 @@
       ${p.code ? `
         <div class="code-panel">
           <div class="code-header">
-            <button type="button" class="code-toggle-btn" onclick="toggleCodePreview(this, ${p.id})">SHOW CODE</button>
+            <span>${escapeHtml(p.code.language || 'CODE')}</span>
             <div class="code-actions">
-              <span style="color: var(--text-muted); font-size: 0.65rem;">${escapeHtml(p.code.language || 'CODE')}</span>
+              ${hasMoreCodeLines ? `<button type="button" class="code-toggle-btn code-copy-btn" data-expanded="false" onclick="toggleCodeExpand(this, ${p.id})">EXPAND</button>` : ''}
               <button type="button" class="code-copy-btn" onclick="copyCodeSnippet(this, ${p.id})">COPY</button>
               ${p.repoUrl ? `<a href="${escapeHtml(p.repoUrl)}" target="_blank" rel="noopener" class="code-repo-link">REPO &rarr;</a>` : ''}
             </div>
           </div>
-          <div id="code-body-${p.id}" class="hidden">
-            <pre><code>${escapeHtml(p.code.snippet)}</code></pre>
-          </div>
+          <pre id="code-pre-${p.id}" class="${hasMoreCodeLines ? 'is-collapsed' : ''}"><code>${formatCodeSnippet(p.code.snippet, false)}</code></pre>
         </div>
       ` : ''}
       <hr style="border-color: var(--line); margin-top: 2rem;" />
